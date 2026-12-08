@@ -1,17 +1,32 @@
 """Shared dashboard helpers."""
 import sys
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
 
+from database.connection import get_engine
+from src.memory.store import MemoryStore
 from src.service import ResearchService
 
 
 @st.cache_resource
+def _engine():
+    return get_engine()
+
+
+@st.cache_resource
+def _service_for(owner_id: str) -> ResearchService:
+    return ResearchService(owner_id, MemoryStore(owner_id, _engine()))
+
+
 def service() -> ResearchService:
-    return ResearchService("local")
+    """Each browser session gets its own private owner id, so visitors never see each other's data."""
+    if "owner_id" not in st.session_state:
+        st.session_state["owner_id"] = uuid.uuid4().hex[:16]
+    return _service_for(st.session_state["owner_id"])
 
 
 def sidebar_dataset():
