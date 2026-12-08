@@ -15,7 +15,11 @@ if s["error"]:
 rows = [{"id": e["id"], "kind": e["kind"], "algorithm": e["algorithm"], "status": e["status"], "seconds": e["duration_s"],
          "error": e["error"], **{f"{sp}.{k}": v for sp, d in e["metrics"].items() for k, v in d.items()}} for e in b["experiments"]]
 st.subheader("Experiment history")
-st.dataframe(pd.DataFrame(rows)) if rows else st.write("None yet.")
+if rows:
+    st.dataframe(pd.DataFrame(rows))
+else:
+    st.write("None yet.")
 st.subheader("Agent actions")
-st.dataframe(pd.DataFrame(b["actions"])[["created_at", "agent", "action", "detail"]]) if b["actions"] else None
+if b["actions"]:
+    st.dataframe(pd.DataFrame(b["actions"])[["created_at", "agent", "action", "detail"]])
 st.button("Refresh")

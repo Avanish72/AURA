@@ -26,7 +26,10 @@ with t2:
         st.plotly_chart(visuals.missing_bar(m))
 with t3:
     corr = analyze_correlations(df)
-    st.plotly_chart(visuals.correlation_heatmap(corr)) if not corr.empty else st.write("Need 2+ numeric columns.")
+    if corr.empty:
+        st.write("Need 2+ numeric columns.")
+    else:
+        st.plotly_chart(visuals.correlation_heatmap(corr))
 with t4:
     if prof["numeric_columns"]:
         st.plotly_chart(visuals.histogram(df, st.selectbox("Numeric column", prof["numeric_columns"])))
