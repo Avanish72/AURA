@@ -12,3 +12,5 @@ models/*
 mlruns/*
 !mlruns/.gitkeep
 .ipynb_checkpoints/
+
+data/*.db
